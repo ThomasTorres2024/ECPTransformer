@@ -1,3 +1,10 @@
+"""
+@author Kaleel Mahmood
+@date 12/12/26
+
+Main funciton for ECP transformer. 
+"""
+
 from unittest.mock import patch
 import torch
 import torch.nn as nn
@@ -33,6 +40,10 @@ import random
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 # parsers
+
+### this section here defines a set of arugments which is parsed and allows the user to modify parameters about the model,
+### which dataset is used on the model, and many other useful features for robust testing 
+### The data I am trying to recreate here is run using 
 parser = argparse.ArgumentParser(description='ECP Transformer models')
 parser.add_argument('--dataset', default='WikiText103') # options: WikiText103, PG19
 parser.add_argument('--lr', default=2e-4, type=float, help='learning rate') 
@@ -56,9 +67,20 @@ parser.add_argument('--num_iterations', default=5e5, type=int)
 parser.add_argument('--dim', default=768, type=int) # embedding dimesnion
 parser.add_argument('--do_word_level_modeling', default=True) # false for character level
 
+### My own personal arguments I added. Makes running the different configuration tests from table 1 easier 
+### Since there is a bunch of arguments here for each particular section
+parser.add_argument('--config_a_test', default=True, type=bool) 
+parser.add_argument('--config_b_test', default=True, type=bool)
+parser.add_argument('--config_c_test', default=True, type=bool)
+
+### get list of args, initialize perplexity with astronomically high value 
+### open model 
 args = parser.parse_args()
 LAST_BEST_PERPLEXITY = 999
+
+#when the model is trained, all of its weights are svaed depending upon its unique model architecture 
 model_file_name = "trans_" + args.net + "_N"+ str(args.sequence_length) + "_H" + str(args.heads) + "_L" + str(args.layers) + "_D" + str(args.dim) + "_S" + str(args.num_segments) + ".pt"  # change this accordingly, if restoring model from a different file
+
 tokenizer_word = AutoTokenizer.from_pretrained("bert-base-cased",truncation=True, max_length=512) # for word level modeling
 
 os.environ['CUDA_LAUNCH_BLOCKING'] = "1"
@@ -186,6 +208,13 @@ def save_model(model, i, optim, fname):
 
 
 def main():
+
+    ### In this section we establish the respective parameters for each model used. 
+    ### The code supports a PerceiverAR, DoubleAttention, CompressedDoubleAttention,
+    ### sSplitAttention, and ECPAttention model each. This requires parameters to be
+    ### configured, as well as for the tokens involved. We also send the model to the CUDA device. 
+
+
     NUM_UNIQUE_TOKENS = 204   # based on transformer XL code for enwik8, for char level modeling
     if args.do_word_level_modeling == True:
         NUM_UNIQUE_TOKENS = 28996 # bert-base_cased for wikitext-103
@@ -216,6 +245,15 @@ def main():
 
     if args.net=="CompressedDoubleAttention":
         compression_size = args.sequence_length//4
+
+        #This seems like a bug and something left out in the original paper 
+        #Compression size needs to be modified for case A 
+        if args.config_a_test: 
+            compression_size = 128
+    
+        if args.config_c_test: 
+            compression_size = 256
+
         net = CompressedDoubleAttentionTransformer(
             dim = args.dim, # embedding size 
             num_unique_tokens = NUM_UNIQUE_TOKENS,   
@@ -251,12 +289,13 @@ def main():
             attn_dropout = args.net_dropout
          ).to(device)
 
+    ###TODO Figure out what the autoregressive wrapper is and does 
     model = AutoRegressiveWrapper(net, latent_len=args.latent_length,segment_len = args.sequence_length//args.num_segments)
- 
     model.to(device)
     pcount = count_parameters(model)
     print("count of parameters in the model = ", pcount/1e6, " million")
 
+    ### we selectively extract data based on the dataset we are working with depending upon each data set and char level/word level 
     if args.do_word_level_modeling == True:
         if args.dataset == "WikiText103":
             train_loader, val_loader, test_loader, val_dataset, test_dataset = Utils.get_loaders_wikitext_103(tokenizer_word, args.sequence_length, args.batch_size)
@@ -269,14 +308,30 @@ def main():
 
     optim = configure_optimizers(model)
     
+
+    ### In the section underneath we run the model in different situations based on what the user has provided
+    ### There is a section for evaluating a trained model, resuming training for an existing model, and then a training roop 
+    ### after args have been processed everything is funneled back into the training loop for model evaluation
+
     #-----------------testing trained model only----------------------------
     if args.test_trained_model == True:
-        model.eval()
+
+        ### If we are reloading a model, we obtain its existing state and relevant info, 
+        ### Such as its optimizer, last perplexity score, etc and report these qualities 
+        ### to the user 
+
+        #TODO what does this do in particular???
+        model.eval()    
         model.model.ff_dropout = 0
         model.model.attn_dropout = 0
+
         for attn, ff in model.model.layers:
             attn.attn_dropout = nn.Dropout(0)
+
+        
         test_model_file_name = "D:/NLP/saved_model.pt"  # change this accordingly
+
+
         checkpoint_data = torch.load(test_model_file_name)
         model.load_state_dict(checkpoint_data['state_dict'])
         optim.load_state_dict(checkpoint_data['optimizer'])
@@ -286,9 +341,15 @@ def main():
     #--------------------end testing trained model only------------------
     
     new_learning_rate = args.lr   # if learning rate needs to be changed when resuming
+
+
+    ### this section handles a returning model that has already been used. 
+    ### Very similary to the above code block, gets associated state, optimizer, reports 
+    ### Returns to training from the last place it stopped at. 
+   
     if args.resume == False:
         start = 0
-    else:
+    else: 
         restore_model_file_name = model_file_name  # change this accordingly
         checkpoint_data = torch.load(restore_model_file_name)
         model.load_state_dict(checkpoint_data['state_dict'])
@@ -297,11 +358,28 @@ def main():
             param_group['lr'] = new_learning_rate
         start = checkpoint_data['epoch']
 
+    ### Does model training, model evaluation, resumed model training from same point 
+    ###
+    ### 1.  Begins by doing classic feed forward and back propagation on a model. Weights and biases updated
+    ###     Every 100000 iterations, the learning rate of each parameter is halved. 
+    ###     Every 100 iterations Model notes its loss and total progress.
+    ###
+    ### 2.  We do validation for every `validate_every`. We forward propagate on our dataset, and compute 
+    ###     its best resulting perplexity and report it back to the user. This does not occur during every
+    ###     iteration of training. Depending upon if model eval is done with words or not, we have a separate
+    ###     section of code to account for each. Model is also saved here.
+    ###
+    ### 3.  We do text generation every `generate_every` words. By default this is generate_every=50,000
+    ###     This allows us to determine if our model is outputting something coherent or not. 
+
     #-------------------training loop-------------------------------
     pbar = tqdm(int(args.num_iterations))
     for i in tqdm(range(start,int(args.num_iterations)), mininterval = 10., desc = 'training'):
+
+        ### section 1.)
         model.train()
         total_loss = 0
+
         for __ in range(args.gradient_accumulate_every):
             loss = model(next(train_loader))
             loss.backward()
@@ -318,6 +396,9 @@ def main():
                 param_group['lr'] = args.lr/2
                 args.lr = args.lr/2
         #------------------end step learning rate adjustment---------------------
+        
+
+        ### section 2.)
         #------------------------do validation-----------------------------------
         if (i% args.validate_every == 0) and (args.do_word_level_modeling == True):
             ret, perplexity, loss = compute_perplexity_huggingface(model,test_dataset,device)
@@ -339,6 +420,7 @@ def main():
                print(f'Perplexity : {math.exp(total_loss/val_count)}, BPC: {total_loss/val_count*np.log2(2.7173)}')
         #----------------------------end do validation--------------------------
             
+        ### 3). generation 
         #---------------------------do generation-------------------------------
         if (i+1)%args.generate_every == 0:  # see if model is generating in a meaningful way
             model.eval()
