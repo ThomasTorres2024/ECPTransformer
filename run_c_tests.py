@@ -44,7 +44,7 @@ for model in models:
     for l in latent_lens: 
 
         #i lowered the total number of iterations, i dont have enough time to run all iterations
-        command_python : str = f"python3 ECPTransformer_main.py --dim=768 -- --layer=6 --heads=6 --net={model} --latent_length={l} --num_iterations=10000 --config_b_test=true"
+        command_python : str = f"python3 ECPTransformer_main.py --dim=768 --layer=6 --heads=6 --net={model} --latent_length={l} --num_iterations=10000 --config_b_test=true"
 
         #handle unique param case of ssplit attention
         if model == "sSplitAttention":
