@@ -19,21 +19,91 @@ And then the layer amount depends upon the test and model used. The above parame
 
 My results are heavily skewed due to limited compute access. I began training earlier, but the model didn't save after $8$ hours of training. I also ran the model using incorrect parameters initially, namely using a latent length of $1024$ and also setting the number of segments to $256$ instead of $8$.
 
- On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job. 
+ On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job, so I eventually spent $40$$ on high end GPUs on runpod, which yielded significantly better results on their H100 SXM and H200 SXM NVIDIA GPUs. 
 
-The perplexity figures provided only come from $\approx 5$ hours of training across all models on the `wikitext-103` dataset:
-
-
-| Layer Count | $12$    | $18$    | $24$    | 
-| ----------- | ------- | ------- | ------- | 
-| Model Size  | $130$ M | $172$ M | $215$ M |
-| Perplexity  | 32.4776 | 39.2872 | 50.6750 |
-
-Practically this means I could not continue to run code on the unity cluster, so my results have a much higher end perplexity score:
+Practically this means I could not continue to run code on the unity cluster, so my results have a much higher end perplexity score and reflect a lower total score due to a lower amount of training resources being available 
 
 #### My Results
+The perplexity figures provided only come from $10,000$ iterations on the `wikitext-103` dataset:
+
+| Layer Count | $12$    | $18$    | $24$    | Perceiver-AR $60$ Layers |
+| ----------- | ------- | ------- | ------- | ------------------------ |
+| Model Size  | $130$ M | $172$ M | $215$ M |                          |
+| Perplexity  | 32.4776 | 39.2872 | 50.6750 |                          |
+|             |         |         |         |                          |
+
+```
+count of parameters in the model =  129.607492  million
+0it [04:52, ?it/s, saving best model - perplexity=tensor(31.7230, device='cuda:0')]----------saving model-----------------                             | 389/491900 [04:50<95:35:33,  1.43it/s]
+0it [07:52, ?it/s, saving best model - perplexity=tensor(31.2626, device='cuda:0')]----------saving model-----------------                             | 641/491900 [07:50<94:03:58,  1.45it/s]
+0it [10:54, ?it/s, saving best model - perplexity=tensor(30.8153, device='cuda:0')]----------saving model-----------------                             | 891/491900 [10:41<94:36:05,  1.44it/s]
+0it [13:55, ?it/s, saving best model - perplexity=tensor(30.7646, device='cuda:0')]----------saving model-----------------                            | 1146/491900 [13:45<94:16:00,  1.45it/s]
+0it [16:55, ?it/s, saving best model - perplexity=tensor(30.1478, device='cuda:0')]----------saving model-----------------                            | 1397/491900 [16:46<94:33:46,  1.44it/s]
+0it [19:57, ?it/s, saving best model - perplexity=tensor(29.8312, device='cuda:0')]----------saving model-----------------                            | 1646/491900 [19:47<94:57:13,  1.43it/s]
+0it [22:59, ?it/s, saving best model - perplexity=tensor(29.6889, device='cuda:0')]----------saving model-----------------                            | 1894/491900 
+
+[22:47<95:47:02,  1.42it/s]
+0it [26:03, ?it/s, saving best model - perplexity=tensor(29.3331, device='cuda:0')]----------saving model-----------------                            | 2141/491900 [26:00<95:30:37,  1.42it/s]
+0it [29:05, ?it/s, saving best model - perplexity=tensor(28.9428, device='cuda:0')]----------saving model-----------------                            | 2391/491900 [28:52<95:25:00,  1.43it/s]
+0it [32:06, ?it/s, saving best model - perplexity=tensor(28.7323, device='cuda:0')]----------saving model-----------------                            | 2646/491900 [31:56<94:20:22,  1.44it/s]
+0it [35:07, ?it/s, saving best model - perplexity=tensor(28.4578, device='cuda:0')]----------saving model-----------------                            | 2895/491900 [34:56<94:36:10,  1.44it/s]
+0it [38:08, ?it/s, saving best model - perplexity=tensor(28.0357, device='cuda:0')]----------saving model-----------------                            | 3144/491900 [37:56<94:29:17,  1.44it/s]
+0it [41:09, ?it/s, saving best model - perplexity=tensor(27.9710, device='cuda:0')]----------saving model-----------------                            | 3393/491900 [40:57<94:31:35,  1.44it/s]
+0it [44:10, ?it/s, saving best model - perplexity=tensor(27.6179, device='cuda:0')]----------saving model-----------------                            | 3641/491900 [44:10<94:46:38,  1.43it/s]
+0it [50:10, ?it/s, saving best model - perplexity=tensor(27.3925, device='cuda:0')]----------saving model-----------------                            | 4141/491900 [50:10<93:35:05,  1.45it/s]
+training:   1%|▎                                      | 4388/491900 [52:56<98:01:45,  1.38it/s]^C
+Traceback (most recent call last):                    | 4376/491900 [52:47<94:06:11,  1.44it/s]
+  File "/ECPTransformer/ECPTransformer_main.py", line 366, in <module>
+```
+
+```
+:20<131:58:44,  1.04it/s]
+0it [18:39, ?it/s, saving best model - perplexity=tensor(35.3701, device='cuda:0')]----------saving model-----------------%|                                                   | 1093/494600 [18:22<133:04:26,  1.03it/s]
+0it [22:55, ?it/s, saving best model - perplexity=tensor(34.6396, device='cuda:0')]----------saving model-----------------%|▏                                                  | 1343/494600 [22:50<134:34:58,  1.02it/s]
+0it [27:12, ?it/s, saving best model - perplexity=tensor(33.6545, device='cuda:0')]----------saving model-----------------%|▏                                                  | 1593/494600 [27:10<134:10:00,  1.02it/s]
+0it [31:27, ?it/s, saving best model - perplexity=tensor(33.3594, device='cuda:0')]----------saving model-----------------%|▏                                                  | 1843/494600 [31:10<134:20:35,  1.02it/s]
+0it [35:43, ?it/s, saving best model - perplexity=tensor(32.6135, device='cuda:0')]----------saving model-----------------%|▏                                                  | 2094/494600 [35:40<134:21:49,  1.02it/s]
+0it [39:56, ?it/s, saving best model - perplexity=tensor(31.9067, device='cuda:0')]----------saving model-----------------
+0it [44:08, ?it/s, saving best model - perplexity=tensor(31.3375, device='cuda:0')]----------saving model-----------------
+0it [48:21, ?it/s, saving best model - perplexity=tensor(30.8536, device='cuda:0')]----------saving model-----------------
+0it [52:33, ?it/s, saving best model - perplexity=tensor(30.2839, device='cuda:0')]----------saving model-----------------
+0it [56:44, ?it/s, saving best model - perplexity=tensor(29.7444, device='cuda:0')]----------saving model-----------------
+0it [1:00:56, ?it/s, saving best model - perplexity=tensor(29.3911, device='cuda:0')]----------saving model-----------------
+0it [1:05:07, ?it/s, saving best model - perplexity=tensor(29.1875, device='cuda:0')]----------saving model-----------------
+0it [1:09:20, ?it/s, saving best model - perplexity=tensor(28.8256, device='cuda:0')]----------saving model-----------------
+0it [1:13:31, ?it/s, saving best model - perplexity=tensor(28.6267, device='cuda:0')]----------saving model-----------------
+0it [1:17:45, ?it/s, saving best model - perplexity=tensor(28.4562, device='cuda:0')]----------saving model-----------------
+training:   1%|▍                                                | 4785/494600 [1:20:45<137:47:23,  1.01s/it]^C
+Traceback (most recent call last):                              | 4777/494600 [1:20:37<132:35:32,  1.03it/s]
+  File "/ECPTransformer/ECPTransformer_main.py", line 366, in <module>
+    sys.exit(int(main() or 0))
+                 ^^^^^^
+  File "/ECPTransformer/ECPTransformer_main.py", line 307, in main
+    loss.backward()
+  File "/usr/local/lib/python3.12/dist-packages/torch/_tensor.py", line 631, in backward
+    torch.autograd.backward(
+  File "/usr/local/lib/python3.12/dist-packages/torch/autograd/__init__.py", line 381, in backward
+    _engine_run_backward(
+  File "/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py", line 869, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+0it [1:20:45, ?it/s, training loss=3.2909, iteration=10100]
+```
 
 #### Original Results
+| Layer Count | $12$    | $18$      | $24$    | Perceiver-AR $60$ Layers |
+| ----------- | ------- | --------- | ------- | ------------------------ |
+| Model Size  | $130$ M | $172$ M   | $215$ M |                          |
+| Perplexity  | $29.3$  | $28.4562$ |         |                          |
+
+4300 base iterations for $24$ layers 
+
+`--layer=12` was trained with $10241$ iterations, 
+`--layer=12` was trained with $10100$ iterations, 
+
+The results of my experiment in model size match and 
+
 
 In order to see how this code was run, look at the `Instruction for Running Code` section beneath:
 
