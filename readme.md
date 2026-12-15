@@ -1,3 +1,94 @@
+# CSC 492 - Final Project, Efficient Context Propagating Perceiver
+
 # Efficient Context Propagating Perceiver
 
 Code for the paper, *"Efficient Context Propagating Perceiver Architectures for Auto-Regressive Language Modeling"*: [Paper here](https://arxiv.org/abs/2412.06106).
+
+## Reconstruction and Results
+The purpose of this test is to attempt a replication of the perplexity figures for
+
+the ECP model using $12$, $18$, and $24$, and PerceiverAR of $60$ layers. The figures used to run this test in the paper are:
+
+* `sequence_length`$=2048$
+* `num_segments`$=8=2048/256$
+* `sequence_length`$=2048$
+* `dim`$=768$
+* `heads`=$6$
+
+And then the layer amount depends upon the test and model used. The above parameters are actually the default parameters in the code, so when running the model the only thing which needs to be configured is the layer size.
+
+My results are heavily skewed due to limited compute access. I began training earlier, but the model didn't save after $8$ hours of training. I also ran the model using incorrect parameters initially, namely using a latent length of $1024$ and also setting the number of segments to $256$ instead of $8$.
+
+ On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job. 
+
+The perplexity figures provided only come from $\approx 5$ hours of training across all models on the `wikitext-103` dataset:
+
+
+| Layer Count | $12$    | $18$    | $24$    | 
+| ----------- | ------- | ------- | ------- | 
+| Model Size  | $130$ M | $172$ M | $215$ M |
+| Perplexity  | 32.4776 | 39.2872 | 50.6750 |
+
+Practically this means I could not continue to run code on the unity cluster, so my results have a much higher end perplexity score:
+
+#### My Results
+
+#### Original Results
+
+In order to see how this code was run, look at the `Instruction for Running Code` section beneath:
+
+## Instructions for Running Code
+1. Ensure that you have an NVIDIA Cuda GPU which meets requirements outlined in `Requirements and Software Installation`.
+2. Install the packages with their associated version for Python `3.12.6`
+
+3. Clone this repository into a directory with the command:
+ `git clone https://github.com/ThomasTorres2024/ECPTransformer`
+
+4. Create directories `checkpoint` and `data` inside of `ECPTransformer`
+5. Download the data above in the `Data` section. Move the $2$ zip files into `ECPTransformer/data/` and unzip both
+6. To recreate the differnt tests seen in the paper run the following command for each test that is desired to run:
+* `python3 ECPTransformer_main.py --layers=24`
+* `python3 ECPTransformer_main.py --layers=18`
+* `python3 ECPTransformer_main.py --layers=12`
+
+#### NOTE  -- Resuming Training
+If something interrupts the model from being trained, you can save the model by using another parameter, `--resume=true`. If your model persisted after $5000>$ iterations, your model will be saved to `checkpoints/`. 
+
+You will need to find which model you were working with and move/copy it to your working directory in order to execute your code. 
+
+# Requirements 
+In order to run the code, an NVIDIA GPU with CUDA needs to be available on the system with more than $24$ (likely $30$) gigabytes of VRAM. I want __not__ able to run ECPAttention with less than $48$ gigabytes of VRAM, however I am  not sure of the minimum ram requirements.
+
+An NVIDIA a100 and l40s was capable of running the tests used in the paper. The test was also run with $\approx 20$ gigabytes of normal RAM. 
+
+# Software Installation
+Python `3.12.6` was used to run the code.
+
+The following dependencies are necessary and were installed with `Conda` (you can install and run them through your preferred package manager):
+
+| Name         | Version | Build                      | Channel     |
+| ------------ | ------- | -------------------------- | ----------- |
+| pytorch      | 2.6.0   | cpu_mkl_py312_h6a7998d_104 | conda-forge |
+| torchvision  | 0.21.0  | cpu_py312_h11dcf35_1       | conda-forge |
+| tqdm         | 4.70.1  | pyhfa0c392_0               | conda-forge |
+| transformers | 4.57.6  | pyhd8ed1ab_1               | conda-forge |
+| numpy        | 2.5.4   | py312he827f4e_0            | conda-forge |
+| einops       | 0.8.2   | pyhd8ed1ab_0               | conda-forge |
+
+# Comments and Documentation of the Code
+
+In order to distinguish my comments from the already existing comments, I denote them with 3 hashtags, whereas the original comments only have 1 hashtag. For instance this would be a comment I left:
+
+```
+
+### Comment from student
+
+```
+
+And this is an original comment made by the authors of the paper:
+
+```
+
+# Original Comment
+
+```
