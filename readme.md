@@ -26,11 +26,66 @@ Practically this means I could not continue to run code on the unity cluster, so
 #### My Results
 The perplexity figures provided only come from $10,000$ iterations on the `wikitext-103` dataset:
 
-| Layer Count | $12$    | $18$    | $24$    | Perceiver-AR $60$ Layers |
-| ----------- | ------- | ------- | ------- | ------------------------ |
-| Model Size  | $130$ M | $172$ M | $215$ M |                          |
-| Perplexity  | 32.4776 | 39.2872 | 50.6750 |                          |
-|             |         |         |         |                          |
+Configuration A Table 
+How to run: 
+
+For normal __perceiver ar__
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=PerceiverAR --latent_length=768
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=PerceiverAR --latent_length=512
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=PerceiverAR --latent_length=256
+
+latent length of 768
+```
+0it [00:45, ?it/s, saving best model - perplexity=tensor(55.8926, device='cuda:0')]----------saving model-----------------
+0it [01:28, ?it/s, saving best model - perplexity=tensor(54.9173, device='cuda:0')]----------saving model-----------------                                 | 232/491000 [00:40<22:57:51,  5.94it/s]
+0it [02:10, ?it/s, saving best model - perplexity=tensor(54.1799, device='cuda:0')]----------saving model-----------------                                 | 481/491000 [01:23<22:51:11,  5.96it/s]
+0it [02:53, ?it/s, saving best model - perplexity=tensor(53.5255, device='cuda:0')]----------saving model-----------------                                 | 736/491000 [02:06<22:25:21,  6.07it/s]
+0it [03:26, ?it/s, training loss=3.9201, iteration=10200]                                                                                                  | 986/491000 [02:49<22:45:08,  5.98it/s]^training:   0%|▎                                                                                                                                          | 1238/491000 [03:32<23:23:25,  5.82it/s]
+```
+
+
+For __DoubleAttention__
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=DoubleAttention --latent_length=768
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=DoubleAttention --latent_length=512
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=DoubleAttention --latent_length=256
+
+For __DoubleAttention__
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=DoubleAttention --latent_length=768
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=DoubleAttention --latent_length=512
+python3 ECPTransformer_main.py --dim=512 --layer=8 --heads=8 --net=DoubleAttention --latent_length=256
+
+#### Table 1 - wikitext103
+
+#### Config A
+
+| Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
+| ----------- | ----------- | --------------- | ------------------------- | ------------------ |
+| 768         |             |                 |                           |                    |
+| 512         |             |                 |                           |                    |
+| 256         |             |                 |                           |                    |
+### Config B 
+
+| Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
+| ----------- | ----------- | --------------- | ------------------------- | ------------------ |
+| 1024        |             |                 |                           |                    |
+
+
+### Config C 
+
+| Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
+| ----------- | ----------- | --------------- | ------------------------- | ------------------ |
+| 1024        |             |                 |                           |                    |
+
+#### Table 2 - wikitext103
+
+| Layer Count | $12$      | $18$      | $24$      | Perceiver-AR $60$ Layers |
+| ----------- | --------- | --------- | --------- | ------------------------ |
+| Model Size  | $130$ M   | $172$ M   | $215$ M   |                          |
+| Perplexity  | $32.4776$ | $28.4562$ | $26.6087$ |                          |
+
+
+
+
 
 ```
 count of parameters in the model =  129.607492  million
@@ -91,6 +146,24 @@ KeyboardInterrupt
 0it [1:20:45, ?it/s, training loss=3.2909, iteration=10100]
 ```
 
+
+```
+                                                               training:   1%|▊                                                                                             training:   1%|▊    0it [1:11:05, ?it/s, saving best model - perplexity=tensor(30.3057, device='cuda:0')]----------saving model-----------------   | 3169/495700 [1:10:12<174:33:46,  1.28s/it]
+0it [1:16:36, ?it/s, saving best model - perplexity=tensor(29.6700, device='cuda:0')]----------saving model-----------------                       | 3193/495700 [1:11:00<174:17:10,  1.27s/it]
+0it [1:22:09, ?it/s, saving best model - perplexity=tensor(29.4660, device='cuda:0')]----------saving model-----------------                       | 3443/495700 [1:16:30<173:55:25,  1.27s/it]
+0it [1:27:40, ?it/s, saving best model - perplexity=tensor(28.8180, device='cuda:0')]----------saving model-----------------                       | 3693/495700 [1:22:00<173:27:52,  1.27s/it]
+0it [1:33:13, ?it/s, saving best model - perplexity=tensor(28.5163, device='cuda:0')]----------saving model-----------------                       | 3949/495700 [1:27:40<173:20:10,  1.27s/it]
+0it [1:38:45, ?it/s, saving best model - perplexity=tensor(28.1929, device='cuda:0')]----------saving model-----------------                       | 4199/495700 [1:33:10<174:37:41,  1.28s/it]
+0it [1:44:14, ?it/s, saving best model - perplexity=tensor(27.8704, device='cuda:0')]----------saving model-----------------                       | 4449/495700 [1:38:40<172:15:08,  1.26s/it]
+0it [1:49:45, ?it/s, saving best model - perplexity=tensor(27.5814, device='cuda:0')]----------saving model-----------------                       | 4699/495700 [1:44:10<171:42:02,  1.26s/it]
+0it [1:55:16, ?it/s, saving best model - perplexity=tensor(27.1158, device='cuda:0')]----------saving model-----------------                       | 4949/495700 [1:49:40<172:36:42,  1.27s/it]
+0it [2:00:49, ?it/s, saving best model - perplexity=tensor(26.9399, device='cuda:0')]----------saving model-----------------                       | 5199/495700 [1:55:01<173:18:03,  1.27s/it]
+0it [2:06:21, ?it/s, saving best model - perplexity=tensor(26.6087, device='cuda:0')]----------saving model-----------------                       | 5443/495700 [2:00:40<172:28:02,  1.27s/it]
+0it [2:10:35, ?it/s, training loss=3.4572, iteration=10200]                                                                                        | 5699/495700 [2:06:20<171:43:56,  1.26s/it]^training:   1%|█▌                                                                                                                                  | 5920/495700 [2:10:59<180:36:47,  1.33s/it]
+Traceback (most recent call last):
+  File "/ECPTransformer/ECPTransformer_main.py", line 366, in <module>
+```
+
 #### Original Results
 | Layer Count | $12$    | $18$      | $24$    | Perceiver-AR $60$ Layers |
 | ----------- | ------- | --------- | ------- | ------------------------ |
@@ -100,7 +173,8 @@ KeyboardInterrupt
 4300 base iterations for $24$ layers 
 
 `--layer=12` was trained with $10241$ iterations, 
-`--layer=12` was trained with $10100$ iterations, 
+`--layer=18` was trained with $10100$ iterations, 
+`--layer=24` was trained with $10000$ iterations, 
 
 The results of my experiment in model size match and 
 
