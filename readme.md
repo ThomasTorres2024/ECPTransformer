@@ -35,9 +35,9 @@ How to run:
 
 | Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
 | ----------- | ----------- | --------------- | ------------------------- | ------------------ |
-| 768         | $53.2705$   | $47.7805$       | $56.0253$                 |                    |
-| 512         | $63.6113$   | $55.6241$       | $96.8676$                 |                    |
-| 256         | $84.250$    | $76.2950$       | $130.7762$                |                    |
+| 768         | $53.2705$   | $47.7805$       | $56.0253$                 | $56.4022$          |
+| 512         | $63.6113$   | $55.6241$       | $96.8676$                 | $65.7515$          |
+| 256         | $84.250$    | $76.2950$       | $130.7762$                | $87.3892$          |
 ### Config B 
 
 | Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
