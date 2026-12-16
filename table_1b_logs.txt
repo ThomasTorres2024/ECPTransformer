@@ -1,0 +1,99 @@
+ECPTransformer.sln      Utils.py            data           readme.md       vocab.py
+ECPTransformer_main.py  WikitextDataset.py  data_utils.py  run_a_tests.py  wikitext-103
+MyNLPDataSet.py         __pycache__         log_config_b   run_b_tests.py
+root@a3c728517363:/workspace/ECPTransformer# nano ECPTransformer_main.py
+root@a3c728517363:/workspace/ECPTransformer# python3 run_b_tests.py
+mkdir: cannot create directory _log_config_b_: File exists
+Running: PerceiverAR with l=1024
+count of parameters in the model =  83.544388  million
+0it [02:06, ?it/s, saving best model - perplexity=tensor(273.9756, device='cuda:0')]----------saving model-----------------                                | 492/10000 [02:01<38:11,  4.15it/s]
+0it [04:10, ?it/s, saving best model - perplexity=tensor(186.0197, device='cuda:0')]----------saving model-----------------                                | 996/10000 [04:06<36:11,  4.15it/s]
+0it [06:14, ?it/s, saving best model - perplexity=tensor(144.8687, device='cuda:0')]----------saving model-----------------                               | 1499/10000 [06:11<34:10,  4.15it/s]
+0it [08:18, ?it/s, saving best model - perplexity=tensor(121.5442, device='cuda:0')]----------saving model-----------------                               | 1961/10000 [08:06<32:18,  4.15it/s]
+0it [10:22, ?it/s, saving best model - perplexity=tensor(102.8955, device='cuda:0')]----------saving model-----------------                               | 2464/10000 [10:11<30:15,  4.15it/s]
+0it [12:26, ?it/s, saving best model - perplexity=tensor(90.2964, device='cuda:0')]----------saving model-----------------__                              | 2968/10000 [12:16<28:15,  4.15it/s]
+0it [14:30, ?it/s, saving best model - perplexity=tensor(80.9978, device='cuda:0')]----------saving model-----------------____                            | 3471/10000 [14:21<26:13,  4.15it/s]
+0it [16:34, ?it/s, saving best model - perplexity=tensor(74.0727, device='cuda:0')]----------saving model-----------------______                          | 3975/10000 [16:26<24:11,  4.15it/s]
+0it [18:39, ?it/s, saving best model - perplexity=tensor(68.9565, device='cuda:0')]----------saving model-----------------_________                       | 4479/10000 [18:31<22:13,  4.14it/s]
+0it [20:43, ?it/s, saving best model - perplexity=tensor(63.6081, device='cuda:0')]----------saving model-----------------___________                     | 4983/10000 [20:36<20:06,  4.16it/s]
+0it [22:47, ?it/s, saving best model - perplexity=tensor(60.0408, device='cuda:0')]----------saving model-----------------_____________                   | 5487/10000 [22:41<18:12,  4.13it/s]
+0it [24:52, ?it/s, saving best model - perplexity=tensor(56.5355, device='cuda:0')]----------saving model-----------------_______________                 | 5991/10000 [24:47<16:09,  4.14it/s]
+0it [26:56, ?it/s, saving best model - perplexity=tensor(53.1834, device='cuda:0')]----------saving model-----------------_________________               | 6491/10000 [26:51<14:06,  4.15it/s]
+0it [29:00, ?it/s, saving best model - perplexity=tensor(50.6439, device='cuda:0')]----------saving model-----------------___________________             | 6995/10000 [28:56<12:02,  4.16it/s]
+0it [31:04, ?it/s, saving best model - perplexity=tensor(48.2308, device='cuda:0')]----------saving model-----------------______________________          | 7499/10000 [31:01<10:02,  4.15it/s]
+0it [33:08, ?it/s, saving best model - perplexity=tensor(47.0056, device='cuda:0')]----------saving model-----------------________________________        | 7961/10000 [32:56<08:11,  4.15it/s]
+0it [35:12, ?it/s, saving best model - perplexity=tensor(45.2317, device='cuda:0')]----------saving model-----------------__________________________      | 8465/10000 [35:01<06:09,  4.16it/s]
+0it [37:15, ?it/s, saving best model - perplexity=tensor(44.0247, device='cuda:0')]----------saving model-----------------____________________________    | 8969/10000 [37:05<04:07,  4.16it/s]
+0it [39:19, ?it/s, saving best model - perplexity=tensor(42.9858, device='cuda:0')]----------saving model-----------------______________________________  | 9473/10000 [39:10<02:06,  4.16it/s]
+training: 100%|__________________________________________| 10000/10000 [41:21<00:00,  4.03it/s]
+0it [41:21, ?it/s, training loss=3.9401, iteration=9900]__| 9977/10000 [41:16<00:05,  4.14it/s]
+Running: DoubleAttention with l=1024
+count of parameters in the model =  83.544388  million
+0it [04:04, ?it/s, saving best model - perplexity=tensor(236.8876, device='cuda:0')]----------saving model-----------------                              | 495/10000 [03:57<1:14:17,  2.13it/s]
+0it [08:04, ?it/s, saving best model - perplexity=tensor(149.1038, device='cuda:0')]----------saving model-----------------                              | 995/10000 [07:57<1:10:29,  2.13it/s]
+0it [12:06, ?it/s, saving best model - perplexity=tensor(113.6494, device='cuda:0')]----------saving model-----------------                             | 1493/10000 [11:58<1:06:42,  2.13it/s]
+0it [16:08, ?it/s, saving best model - perplexity=tensor(93.6803, device='cuda:0')]----------saving model-----------------                              | 1990/10000 [15:58<1:03:23,  2.11it/s]
+0it [20:11, ?it/s, saving best model - perplexity=tensor(80.3299, device='cuda:0')]----------saving model-----------------                                | 2483/10000 [20:10<59:11,  2.12it/s]
+0it [24:14, ?it/s, saving best model - perplexity=tensor(71.3776, device='cuda:0')]----------saving model-----------------__                              | 2983/10000 [24:01<55:27,  2.11it/s]
+0it [28:17, ?it/s, saving best model - perplexity=tensor(63.9958, device='cuda:0')]----------saving model-----------------____                            | 3489/10000 [28:07<51:33,  2.10it/s]
+0it [32:20, ?it/s, saving best model - perplexity=tensor(56.8694, device='cuda:0')]----------saving model-----------------_______                         | 3987/10000 [32:20<47:21,  2.12it/s]
+0it [36:22, ?it/s, saving best model - perplexity=tensor(52.4725, device='cuda:0')]----------saving model-----------------_________                       | 4485/10000 [36:10<43:32,  2.11it/s]
+0it [40:25, ?it/s, saving best model - perplexity=tensor(48.3865, device='cuda:0')]----------saving model-----------------___________                     | 4991/10000 [40:15<39:29,  2.11it/s]
+0it [44:27, ?it/s, saving best model - perplexity=tensor(45.5336, device='cuda:0')]----------saving model-----------------_____________                   | 5493/10000 [44:19<35:32,  2.11it/s]
+0it [48:30, ?it/s, saving best model - perplexity=tensor(43.5068, device='cuda:0')]----------saving model-----------------_______________                 | 5988/10000 [48:30<31:40,  2.11it/s]
+0it [52:32, ?it/s, saving best model - perplexity=tensor(41.7919, device='cuda:0')]----------saving model-----------------_________________               | 6485/10000 [52:20<27:42,  2.11it/s]
+0it [56:35, ?it/s, saving best model - perplexity=tensor(40.3539, device='cuda:0')]----------saving model-----------------___________________             | 6991/10000 [56:26<23:47,  2.11it/s]
+0it [1:00:36, ?it/s, saving best model - perplexity=tensor(38.9549, device='cuda:0')]----------saving model-----------------__________________          | 7492/10000 [1:00:27<19:36,  2.13it/s]
+0it [1:04:37, ?it/s, saving best model - perplexity=tensor(38.0237, device='cuda:0')]----------saving model-----------------____________________        | 7991/10000 [1:04:28<15:47,  2.12it/s]
+0it [1:08:38, ?it/s, saving best model - perplexity=tensor(37.1331, device='cuda:0')]----------saving model-----------------
+0it [1:12:39, ?it/s, saving best model - perplexity=tensor(36.2197, device='cuda:0')]----------saving model-----------------
+0it [1:16:40, ?it/s, saving best model - perplexity=tensor(35.5830, device='cuda:0')]----------saving model-----------------
+training: 100%|________________________________________| 10000/10000 [1:20:35<00:00,  2.07it/s]
+0it [1:20:36, ?it/s, training loss=3.7365, iteration=9900]9985/10000 [1:20:28<00:07,  2.13it/s]
+Running: CompressedDoubleAttention with l=1024
+count of parameters in the model =  85.118788  million
+0it [02:37, ?it/s, saving best model - perplexity=tensor(489.2889, device='cuda:0')]----------saving model-----------------
+0it [05:12, ?it/s, saving best model - perplexity=tensor(343.5003, device='cuda:0')]----------saving model-----------------                                   | 498/10000 [02:33<47:44,  3.32it/s]
+0it [07:48, ?it/s, saving best model - perplexity=tensor(274.5466, device='cuda:0')]----------saving model-----------------                                   | 974/10000 [05:01<45:20,  3.32it/s]
+0it [10:23, ?it/s, saving best model - perplexity=tensor(231.4532, device='cuda:0')]----------saving model-----------------                                  | 1484/10000 [07:39<42:52,  3.31it/s]
+0it [12:59, ?it/s, saving best model - perplexity=tensor(199.1213, device='cuda:0')]----------saving model-----------------                                  | 1977/10000 [10:13<40:28,  3.30it/s]
+0it [15:34, ?it/s, saving best model - perplexity=tensor(171.1443, device='cuda:0')]----------saving model-----------------                                  | 2487/10000 [12:51<37:47,  3.31it/s]
+0it [18:09, ?it/s, saving best model - perplexity=tensor(150.8363, device='cuda:0')]----------saving model-----------------                                  | 2997/10000 [15:30<35:11,  3.32it/s]
+0it [20:44, ?it/s, saving best model - perplexity=tensor(134.3775, device='cuda:0')]----------saving model-----------------                                  | 3473/10000 [17:58<32:45,  3.32it/s]
+0it [23:20, ?it/s, saving best model - perplexity=tensor(123.0287, device='cuda:0')]----------saving model-----------------                                  | 3977/10000 [20:34<30:19,  3.31it/s]
+0it [25:56, ?it/s, saving best model - perplexity=tensor(112.7029, device='cuda:0')]----------saving model-----------------                                  | 4487/10000 [23:12<27:43,  3.31it/s]
+0it [28:31, ?it/s, saving best model - perplexity=tensor(103.7724, device='cuda:0')]----------saving model-----------------                                  | 4996/10000 [25:51<25:16,  3.30it/s]
+0it [31:06, ?it/s, saving best model - perplexity=tensor(96.6590, device='cuda:0')]----------saving model-----------------                                   | 5472/10000 [28:30<22:48,  3.31it/s]
+0it [33:41, ?it/s, saving best model - perplexity=tensor(91.6402, device='cuda:0')]----------saving model-----------------                                   | 5977/10000 [30:56<20:08,  3.33it/s]
+0it [36:16, ?it/s, saving best model - perplexity=tensor(85.8783, device='cuda:0')]----------saving model-----------------                                   | 6485/10000 [33:33<17:41,  3.31it/s]
+0it [38:51, ?it/s, saving best model - perplexity=tensor(81.4109, device='cuda:0')]----------saving model-----------------                                   | 6995/10000 [36:11<15:04,  3.32it/s]
+0it [41:26, ?it/s, saving best model - perplexity=tensor(77.7368, device='cuda:0')]----------saving model-----------------                                   | 7471/10000 [38:50<12:42,  3.31it/s]
+0it [44:01, ?it/s, saving best model - perplexity=tensor(73.4884, device='cuda:0')]----------saving model-----------------_______                            | 7977/10000 [41:16<10:10,  3.32it/s]
+0it [46:36, ?it/s, saving best model - perplexity=tensor(70.1931, device='cuda:0')]----------saving model-----------------______________                     | 8484/10000 [43:53<07:35,  3.33it/s]
+0it [49:10, ?it/s, saving best model - perplexity=tensor(66.5212, device='cuda:0')]----------saving model-----------------_____________________              | 8994/10000 [46:30<05:02,  3.33it/s]
+training: 100%|_____________________________________________________________________________________________________________________________________________| 10000/10000 [51:42<00:00,  3.22it/s]
+0it [51:42, ?it/s, training loss=3.7123, iteration=9900]_____________________________________________________________________________________________________| 9977/10000 [51:35<00:06,  3.32it/s]
+Running: sSplitAttention with l=1024
+count of parameters in the model =  83.544388  million
+0it [03:41, ?it/s, saving best model - perplexity=tensor(290.7362, device='cuda:0')]----------saving model-----------------
+0it [07:19, ?it/s, saving best model - perplexity=tensor(198.2495, device='cuda:0')]----------saving model-----------------                                 | 494/10000 [03:34<1:07:21,  2.35it/s]
+0it [10:59, ?it/s, saving best model - perplexity=tensor(153.9951, device='cuda:0')]----------saving model-----------------                                 | 998/10000 [07:14<1:03:52,  2.35it/s]
+0it [14:37, ?it/s, saving best model - perplexity=tensor(128.7512, device='cuda:0')]----------saving model-----------------                                | 1478/10000 [10:45<1:00:43,  2.34it/s]
+0it [18:15, ?it/s, saving best model - perplexity=tensor(108.7102, device='cuda:0')]----------saving model-----------------                                  | 1981/10000 [14:24<56:54,  2.35it/s]
+0it [21:54, ?it/s, saving best model - perplexity=tensor(96.0592, device='cuda:0')]----------saving model-----------------                                   | 2485/10000 [18:05<53:23,  2.35it/s]
+0it [25:33, ?it/s, saving best model - perplexity=tensor(86.0925, device='cuda:0')]----------saving model-----------------                                   | 2988/10000 [21:44<49:48,  2.35it/s]
+0it [29:13, ?it/s, saving best model - perplexity=tensor(78.3610, device='cuda:0')]----------saving model-----------------                                   | 3492/10000 [25:25<46:28,  2.33it/s]
+0it [32:51, ?it/s, saving best model - perplexity=tensor(72.8085, device='cuda:0')]----------saving model-----------------                                   | 3993/10000 [29:05<42:54,  2.33it/s]
+0it [36:30, ?it/s, saving best model - perplexity=tensor(67.7352, device='cuda:0')]----------saving model-----------------                                   | 4495/10000 [32:45<39:07,  2.34it/s]
+0it [40:09, ?it/s, saving best model - perplexity=tensor(64.0021, device='cuda:0')]----------saving model-----------------                                   | 4998/10000 [36:25<35:38,  2.34it/s]
+0it [43:49, ?it/s, saving best model - perplexity=tensor(61.2329, device='cuda:0')]----------saving model-----------------                                   | 5500/10000 [40:05<31:59,  2.34it/s]
+0it [47:28, ?it/s, saving best model - perplexity=tensor(58.1480, device='cuda:0')]----------saving model-----------------                                   | 5979/10000 [43:35<28:43,  2.33it/s]
+0it [51:07, ?it/s, saving best model - perplexity=tensor(55.1110, device='cuda:0')]----------saving model-----------------                                   | 6481/10000 [47:16<25:06,  2.34it/s]
+0it [54:46, ?it/s, saving best model - perplexity=tensor(53.0445, device='cuda:0')]----------saving model-----------------                                   | 6983/10000 [50:56<21:29,  2.34it/s]
+0it [58:25, ?it/s, saving best model - perplexity=tensor(51.3538, device='cuda:0')]----------saving model-----------------                                   | 7484/10000 [54:35<17:53,  2.34it/s]
+0it [1:02:03, ?it/s, saving best model - perplexity=tensor(49.5401, device='cuda:0')]----------saving model-----------------_____                            | 7988/10000 [58:15<14:19,  2.34it/s]
+0it [1:05:43, ?it/s, saving best model - perplexity=tensor(48.0248, device='cuda:0')]----------saving model-----------------__________                     | 8491/10000 [1:01:55<10:43,  2.34it/s]
+0it [1:09:22, ?it/s, saving best model - perplexity=tensor(46.5695, device='cuda:0')]----------saving model-----------------_________________              | 8994/10000 [1:05:36<07:10,  2.34it/s]
+training: 100%|___________________________________________________________________________________________________________________________________________| 10000/10000 [1:12:56<00:00,  2.29it/s]
+0it [1:12:56, ?it/s, training loss=3.7351, iteration=9900]_________________________________________________________________________________________________| 9997/10000 [1:12:54<00:01,  2.34it/s]
+root@a3c728517363:/workspace/ECPTransformer#
