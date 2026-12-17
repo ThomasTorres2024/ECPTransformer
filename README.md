@@ -13,7 +13,7 @@ the ECP model using $12$, $18$, and $24$, and PerceiverAR of $60$ layers. The fi
 * `num_segments`$=8=2048/256$
 * `sequence_length`$=2048$
 * `dim`$=768$
-* `heads`=$6$
+* `heads`= 6
 
 And then the layer amount depends upon the test and model used. The above parameters are actually the default parameters in the code, so when running the model the only thing which needs to be configured is the layer size.
 
