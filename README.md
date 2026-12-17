@@ -19,21 +19,52 @@ And then the layer amount depends upon the test and model used. The above parame
 
 My results are heavily skewed due to limited compute access. I began training earlier, but the model didn't save after $8$ hours of training. I also ran the model using incorrect parameters initially, namely using a latent length of $1024$ and also setting the number of segments to $256$ instead of $8$.
 
- On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job. 
+ On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job, so I eventually spent $40$$ on high end GPUs on runpod, which yielded significantly better results on their H100 SXM and H200 SXM NVIDIA GPUs. 
 
-The perplexity figures provided only come from $\approx 5$ hours of training across all models on the `wikitext-103` dataset:
-
-
-| Layer Count | $12$    | $18$    | $24$    | 
-| ----------- | ------- | ------- | ------- | 
-| Model Size  | $130$ M | $172$ M | $215$ M |
-| Perplexity  | 32.4776 | 39.2872 | 50.6750 |
-
-Practically this means I could not continue to run code on the unity cluster, so my results have a much higher end perplexity score:
+Practically this means I could not continue to run code on the unity cluster, so my results have a much higher end perplexity score and reflect a lower total score due to a lower amount of training resources being available 
 
 #### My Results
+The perplexity figures provided only come from $10,000$ iterations on the `wikitext-103` dataset:
 
-#### Original Results
+Configuration A Table 
+How to run: 
+
+#### Table 1 - wikitext103
+
+#### Config A
+
+| Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
+| ----------- | ----------- | --------------- | ------------------------- | ------------------ |
+| 768         | $53.2705$   | $47.7805$       | $56.0253$                 | $56.4022$          |
+| 512         | $63.6113$   | $55.6241$       | $96.8676$                 | $65.7515$          |
+| 256         | $84.250$    | $76.2950$       | $130.7762$                | $87.3892$          |
+### Config B 
+
+| Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
+| ----------- | ----------- | --------------- | ------------------------- | ------------------ |
+| 1024        | $42.9858$   | $35.5830$       | $66.5212$                 | $46.5695$          |
+
+### Config C 
+
+| Latent Size | PerceiverAR | DoubleAttention | CompressedDoubleAttention | $s$-SplitAttention |
+| ----------- | ----------- | --------------- | ------------------------- | ------------------ |
+| 1024        | $41.4818$   |                 |                           | $47.3184$          |
+
+#### Table 2 - wikitext103
+
+| Layer Count | $12$      | $18$      | $24$      | Perceiver-AR $60$ Layers |
+| ----------- | --------- | --------- | --------- | ------------------------ |
+| Model Size  | $130$ M   | $172$ M   | $215$ M   | $434$ M                  |
+| Perplexity  | $32.4776$ | $28.4562$ | $26.6087$ |                          |
+
+4300 base iterations for $24$ layers 
+
+`--layer=12` was trained with $10241$ iterations, 
+`--layer=18` was trained with $10100$ iterations, 
+`--layer=24` was trained with $10000$ iterations, 
+
+The results of my experiment in model size match and 
+
 
 In order to see how this code was run, look at the `Instruction for Running Code` section beneath:
 
@@ -46,10 +77,18 @@ In order to see how this code was run, look at the `Instruction for Running Code
 
 4. Create directories `checkpoint` and `data` inside of `ECPTransformer`
 5. Download the data above in the `Data` section. Move the $2$ zip files into `ECPTransformer/data/` and unzip both
-6. To recreate the differnt tests seen in the paper run the following command for each test that is desired to run:
+
+6. To recreate the tests in Config A, Config B, and Config C run the following command associated with each test: 
+	* `python3 run_a_tests.py`
+	* `python3 run_b_tests.py`
+	* `python3 run_c_tests.py`
+
+7. To recreate the differnt tests seen in the paper run the following command for each test that is desired to run:
 * `python3 ECPTransformer_main.py --layers=24`
 * `python3 ECPTransformer_main.py --layers=18`
 * `python3 ECPTransformer_main.py --layers=12`
+*  `python3 ECPTransformer_main.py --net=PerceiverAR --layers=60`
+
 
 #### NOTE  -- Resuming Training
 If something interrupts the model from being trained, you can save the model by using another parameter, `--resume=true`. If your model persisted after $5000>$ iterations, your model will be saved to `checkpoints/`. 
