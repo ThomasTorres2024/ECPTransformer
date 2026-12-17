@@ -19,7 +19,7 @@ And then the layer amount depends upon the test and model used. The above parame
 
 My results are heavily skewed due to limited compute access. I began training earlier, but the model didn't save after $8$ hours of training. I also ran the model using incorrect parameters initially, namely using a latent length of $1024$ and also setting the number of segments to $256$ instead of $8$.
 
- On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job, so I eventually spent $150+$$ on high end GPUs on runpod, which yielded significantly better results on their H100 SXM, H200 SXM, B200 NVIDIA GPUs.  
+ On Sunday the 13th of December 2026, UnityHPC stopped new jobs from being created. Furthermore I spent $10$$ for access to Google Colab premium and their GPUs, however Colab wasn't able to allocate any high VRAM GPUs to run this particular job, so I eventually spent $150$$ or more on high end GPUs on runpod, which yielded significantly better results on their H100 SXM, H200 SXM, B200 NVIDIA GPUs.  
 
 Practically this means I could not continue to run code on the unity cluster, so my results have a much higher end perplexity score and reflect a lower total score due to a lower amount of training resources being available. I also recorded the results in the `.txt` log files to verify where these numbers came from. Due to time constraints and the total amount of money put into Runpod, I wasn't able to finish the computations to the full $10,000$ iterations. In the case where the figures differ from $10,000$, perplexity values are attached with a note of the total number of iterations done.  
 
@@ -60,7 +60,6 @@ $^{\dagger}$ Figure achieved with $\approx6900$ iterations, $< 10,000$. Did not 
 | Perplexity  | $32.4776$ | $28.4562$ | $26.6087$ | $26.1848^{^{\dagger}}$   |
 
 The perceiver AR figure only got to $\approx 7100$ iterations. If more iterations would be done across all models the results of Table 2 would look more like the paper's. 
-
 
 `--layer=12` was trained with $10241$ iterations 
 `--layer=18` was trained with $10100$ iterations 
