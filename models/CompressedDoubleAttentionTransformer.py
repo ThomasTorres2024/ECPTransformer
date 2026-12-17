@@ -1,3 +1,12 @@
+"""
+@author Kaleel Mahmood
+@date 12/12/26
+
+Class representing the Compressed Double Attention transformer
+presented in the ECP paper. 
+"""
+
+
 from math import gcd, ceil
 import functools
 
@@ -18,7 +27,7 @@ def exists(val):
 def default(val, d):
     return val if exists(val) else d
 
-
+### Does layer normalization
 class PreNorm(nn.Module):
     def __init__(self, dim, fn):
         super().__init__()
@@ -29,6 +38,7 @@ class PreNorm(nn.Module):
         x = self.norm(x)
         return self.fn(x, **kwargs)
 
+### Bassic FFN model that's used in intermediate steps
 class FeedForward(nn.Module):
     def __init__(self, dim, mult = 4, dropout = 0.):
         super().__init__()
@@ -42,6 +52,8 @@ class FeedForward(nn.Module):
     def forward(self, x):
         return self.net(x)
 
+### Instance of the CompressedDoubleAttention class introduced in
+### The ECP paper 
 class CompressedDoubleAttention(nn.Module):
     def __init__(
         self,
@@ -80,10 +92,20 @@ class CompressedDoubleAttention(nn.Module):
         self.w_out = nn.Linear(dim, dim) 
         self.projection_hist = nn.Linear(self.history_len,self.compression_size)
         # above projection is for compressing the history part in first layer only
-       
+    
+    ### Forward propagation method of this model
+    ### Uses modified double attention, meaning that it takes into account a "latent" portion and a "history" portion
+    ### In the interest of efficency the history part is projected down to a smaller dimension to make model quicker 
     def forward(self, x, mask = None): 
         b, n, *_, heads, device, causal = *x.shape, self.heads, x.device, self.causal, 
         mask_value = -torch.finfo(x.dtype).max  # negative infinity to mask out future tokens
+
+
+        ### ----------------------------------------------------------------------------------------
+        ### GET Q,K,V divide values into separate heads
+        ### Make history for each for forward propagation as
+        ### Do rotary embedding on the first layer of the provided positional encoding
+        ### Scale down the latent parts, and truncate down to a smaller size
 
         # get queries, keys, values
         qkv = (self.to_q(x), self.to_kv(x))  
@@ -111,12 +133,19 @@ class CompressedDoubleAttention(nn.Module):
 
         # scale queries
         q_latent = q_latent * self.scale # (32,1024,64) - each head
-            
         kv = self.norm(kv)
         q_hist = q_hist * self.scale
+        ### ----------------------------------------------------------
+
+
+        ### the part does standard attention for the history and attention components respectively
+        ### and __ONLY__ on the first layer. otherwise we have a projected manner to do so
         if self.layer_num == 0:
             kv_hist = kv[:,0:self.history_len,:]
             att_hist = einsum('b i d, b j d -> b i j', q_hist, kv_hist)
+        ### we use a compressed value for the history attention, the other portion is a standard
+        ### perceiver AR normal attention occurs with att_hist, kv_hist is just the projected
+        ### attention
         else:
             kv_hist = kv[:,0:self.compression_size,:]
             att_hist = einsum('b i d, b j d -> b i j', q_hist, kv_hist)
@@ -126,6 +155,8 @@ class CompressedDoubleAttention(nn.Module):
         # masking
         m_size = att.shape[-2]  
 
+        ### do masking if possible on two different
+        ### attentions provided
         if exists(mask): 
             mask = rearrange(mask, 'b n -> b () n') 
             att.masked_fill_(~mask, mask_value)
@@ -138,7 +169,7 @@ class CompressedDoubleAttention(nn.Module):
                 causal_mask = torch.ones(m_size, m_size, device = device).triu_(1).bool()
                 att[:,:,self.compression_size:].masked_fill_(causal_mask, mask_value)
  
-        
+        ###Finally get final attention from layer and produce layer output
         # final attention
         attn = att.softmax(dim = -1)
         attn_hist = att_hist.softmax(dim=-1)
@@ -149,6 +180,9 @@ class CompressedDoubleAttention(nn.Module):
         out = einsum('b i j, b j d -> b i d', attn, kv)
         out = rearrange(out, '(b h) n d -> b (n) (h d)', h = heads) # combine heads
 
+        ### return output, but if we are on layer 0 
+        ### we need to do compression to bring it back down to
+        ### the same layer
         out_hist = einsum('b i j, b j d -> b i d', attn_hist, kv_hist)
         out_hist = rearrange(out_hist, '(b h) n d -> b (n) (h d)', h = heads)
         if self.layer_num == 0: # compress history
@@ -158,8 +192,12 @@ class CompressedDoubleAttention(nn.Module):
         out = torch.cat([out_hist,out], dim=1)
         return self.w_out(out)
 
-
+### Implementation of the compressed double attention transformer
+### As a child class of the nn.Module class 
 class CompressedDoubleAttentionTransformer(nn.Module):
+
+
+    ### class constructor d
     def __init__(
         self,
         *,
@@ -182,7 +220,9 @@ class CompressedDoubleAttentionTransformer(nn.Module):
         self.dim_head = dim//heads
         self.compression_size = compression_size
         pos_emb = RotaryEmbedding(self.dim_head)
- 
+
+        ###construct layers of neural network, make one for num of layers specified 
+        ###preinitialized everything 
         self.layers = nn.ModuleList([])
         for i in range(num_layers):
             self.layers.append(nn.ModuleList([
@@ -196,12 +236,19 @@ class CompressedDoubleAttentionTransformer(nn.Module):
             nn.Linear(dim, num_unique_tokens)
         )
 
+    ### Unique forward propagation for the Double Attention model 
     def forward(self, x, mask = None):
         x = self.token_emb(x)
+
+        #### propagate x through each layer after embedding it
+        ### this is like when we had vec x for input, and weight matrix W and did Wx in class 
+        ### then, use entire embedded vec in first layer, after that just continually use
+        ### previous layer until returning ans as logits 
         for attn, ff in self.layers:
             if attn.fn.layer_num == 0:  
                 x = attn(x, mask = mask) + x[:,0:self.compression_size+self.latent_len,:]
             else:
                 x = attn(x, mask = mask) + x
             x = ff(x) + x  
+        
         return self.to_logits(x)

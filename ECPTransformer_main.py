@@ -142,9 +142,14 @@ def configure_optimizers(mymodel):
     optimizer = torch.optim.AdamW(optim_groups, lr=args.lr, betas=(0.9,0.95))
     return optimizer
 
-
+### Computes model complexity using hugging face complexity definition
 def compute_perplexity_huggingface(model,test_set,device,max_len=args.sequence_length):
+
+    ### Use a global perplexity value 
     global LAST_BEST_PERPLEXITY
+
+
+    ### Evaluates the model 
     model.eval()
     #--------------set dropout to 0-------------
     model.model.ff_dropout = 0
@@ -152,6 +157,8 @@ def compute_perplexity_huggingface(model,test_set,device,max_len=args.sequence_l
     for attn, ff in model.model.layers:
         attn.attn_dropout = nn.Dropout(0)
     #--------------end set dropout to 0--------
+
+    ### This is an implementation of the perplexity computation 
     stride = max_len//2
     encodings = test_set.data
     encodings = encodings.view(1,encodings.size(0)*encodings.size(1))
@@ -176,6 +183,8 @@ def compute_perplexity_huggingface(model,test_set,device,max_len=args.sequence_l
         if end_loc == seq_len:
             break
 
+    ### go through validation set and determine which perplexity is the best from it 
+    ### 999 is init value for the perplexity, if we best the perplexity save a new model
     ppl = torch.exp(torch.stack(nlls).mean())
     best_found = False
     if LAST_BEST_PERPLEXITY == 999:
@@ -195,6 +204,10 @@ def compute_perplexity_huggingface(model,test_set,device,max_len=args.sequence_l
     #--------------end restoret dropout--------        
     return best_found, ppl, loss
 
+
+### Saves model for further use to a directory 
+### Keeps track of the epoch of training, the state dict,
+### and optimizer used for gradient descent to a specific dir 
 def save_model(model, i, optim, fname):
     print("----------saving model-----------------")
     checkpoint_data = {

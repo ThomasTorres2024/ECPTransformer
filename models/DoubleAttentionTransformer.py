@@ -1,3 +1,12 @@
+"""
+@author Kaleel Mahmood
+@date 12/12/26
+
+Class representing the Double Attention transformer
+presented in the ECP paper. 
+"""
+
+
 from math import gcd, ceil
 import functools
 
@@ -18,7 +27,7 @@ def exists(val):
 def default(val, d):
     return val if exists(val) else d
 
-
+### Does layer normalization
 class PreNorm(nn.Module):
     def __init__(self, dim, fn):
         super().__init__()
@@ -29,6 +38,7 @@ class PreNorm(nn.Module):
         x = self.norm(x)
         return self.fn(x, **kwargs)
 
+### Bassic FFN model that's used in intermediate steps
 class FeedForward(nn.Module):
     def __init__(self, dim, mult = 4, dropout = 0.):
         super().__init__()
@@ -42,7 +52,12 @@ class FeedForward(nn.Module):
     def forward(self, x):
         return self.net(x)
 
+### Class implementation of the double attention model
+### Introduces a modified fast forward computation for training 
+### And is a child class of nn.Module 
 class DoubleAttention(nn.Module):
+
+    ### Constructor, pretty generic and self documenting 
     def __init__(
         self,
         *,
@@ -76,16 +91,26 @@ class DoubleAttention(nn.Module):
         self.to_kv = nn.Linear(dim, dim, bias = False)    
         self.to_out = nn.Linear(dim, dim) 
 
-       
-
-
+    ### Unique feed forward method for double attention
+    ### Has to account fort he attention computation in both the history component
+    ### and the latent component, as is typical in the Perceiver-AR 
     def forward(self, x, mask = None): 
         b, n, *_, h, device, causal = *x.shape, self.heads, x.device, self.causal, 
+
+
+        ### for the first layer, extract full history component and latent 
+        ### taking all elements 
         if self.layer_num ==0:
             x_cxt = x[:,0:self.context_len,:]
             x_lat = x[:,self.context_len:,:]
 
         mask_value = -torch.finfo(x.dtype).max
+
+
+        ### -------------------------------------------------------------------------
+        ### Establish Q, K, V values, pass through rotary
+        ### embedding, then selectively extract the latent and history parts.
+        ### compute attention on each part, mask, and then produce an output.
 
         # queries, keys, values
         qkv = (self.to_q(x), self.to_kv(x))  # x = (4, 1024, 512)
@@ -101,6 +126,8 @@ class DoubleAttention(nn.Module):
             rotary_emb = rearrange(rotary_emb, 'n d -> () n d') 
             q, kv = map(lambda t: apply_rotary_emb(rotary_emb, t), (q, kv))
 
+        ### extracts the latent part and the remaining portion and
+        ### condenses them into their respective portions 
         q_lat = q[:,self.context_len:,:]
         q_ctx = q[:,0:self.context_len,:]
         q = q_lat
@@ -130,6 +157,11 @@ class DoubleAttention(nn.Module):
         attn = self.attn_dropout(attn)  # for latent part
         attn_ctx = self.attn_dropout(attn_ctx) # for context part
 
+        ### -------------------------------------------------------------------------
+
+        ### produce resulting output from the layer, get it to match dimensions of input
+        ### for the next layer 
+
         # compute output by multiplying attention with v and project out
         out = einsum('b i j, b j d -> b i d', attn, lkv)
         out_ctx = einsum('b i j, b j d -> b i d', attn_ctx, lkv_ctx)
@@ -138,7 +170,7 @@ class DoubleAttention(nn.Module):
         out = torch.cat([out_ctx,out],dim=-2)  # combine context and latent parts
         return self.to_out(out)
 
-
+### Wrapper for the attention mechanism of the double attention transformer 
 class DoubleAttentionTransformer(nn.Module):
     def __init__(
         self,
@@ -173,8 +205,14 @@ class DoubleAttentionTransformer(nn.Module):
             nn.Linear(dim, num_unique_tokens)
         )
 
+    ### Standard feed forward 
+    ### Embed vector, compute attention, 
+    ### Forward propagate and set new x val 
     def forward(self, x, mask = None):
         x = self.token_emb(x)
+
+        ### multiheaded attention and then feed forward
+        ### return logits when done 
         for attn, ff in self.layers:
             x = attn(x, mask = mask) + x
             x = ff(x) + x   

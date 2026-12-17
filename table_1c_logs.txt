@@ -1,0 +1,33 @@
+_____________                                                                                                          | 2440/10000 [44:40<2:15:05,  1.07s/training:  24%|___________________________________                                                                                                          | 2440/10000 [44:50<2:15:05,  1.07s/training:  24%|___________________________________                                                                                                          | 2450/10000 [44:51<2:15:47,  1.08s/training:  25%|___________________________________                                                                                                          | 2460/10000 [45:02<2:15:32,  1.08s/training:  25%|_____________________
+______________              0it [46:03, ?it/s, saving best model - perplexity=tensor(108.6860, device='cuda:0')]----------saving model-----------------.07s/training:  25%|___________________________________
+0it [55:15, ?it/s, saving best model - perplexity=tensor(95.4375, device='cuda:0')]----------saving model-----------------                                  | 2493/10000 [45:50<2:01:39,  1.03it/s]
+0it [1:04:30, ?it/s, saving best model - perplexity=tensor(85.2238, device='cuda:0')]----------saving model-----------------                                | 3000/10000 [55:00<2:04:17,  1.07s/it]
+0it [1:13:37, ?it/s, saving best model - perplexity=tensor(78.8458, device='cuda:0')]----------saving model-----------------                              | 3500/10000 [1:04:20<1:55:35,  1.07s/it]
+0it [1:21:42, ?it/s, saving best model - perplexity=tensor(72.6308, device='cuda:0')]----------saving model-----------------                              | 3998/10000 [1:13:20<1:36:50,  1.03it/s]
+0it [1:31:39, ?it/s, saving best model - perplexity=tensor(67.8301, device='cuda:0')]----------saving model-----------------                              | 4496/10000 [1:21:20<1:23:41,  1.10it/s]
+0it [1:41:23, ?it/s, saving best model - perplexity=tensor(64.5610, device='cuda:0')]----------saving model-----------------                              | 4996/10000 [1:31:20<1:34:44,  1.14s/it]
+0it [1:51:08, ?it/s, saving best model - perplexity=tensor(60.5557, device='cuda:0')]----------saving model-----------------                              | 5494/10000 [1:41:01<1:25:09,  1.13s/it]
+0it [2:00:52, ?it/s, saving best model - perplexity=tensor(58.0116, device='cuda:0')]----------saving model-----------------                              | 5992/10000 [1:50:41<1:15:54,  1.14s/it]
+0it [2:10:36, ?it/s, saving best model - perplexity=tensor(55.5281, device='cuda:0')]----------saving model-----------------                              | 6495/10000 [2:00:31<1:06:19,  1.14s/it]
+0it [2:20:23, ?it/s, saving best model - perplexity=tensor(53.7355, device='cuda:0')]----------saving model-----------------                                | 6995/10000 [2:10:21<56:42,  1.13s/it]
+0it [2:30:21, ?it/s, saving best model - perplexity=tensor(51.8955, device='cuda:0')]----------saving model-----------------                                | 7492/10000 [2:20:01<42:26,  1.02s/it]
+0it [2:40:05, ?it/s, saving best model - perplexity=tensor(50.3730, device='cuda:0')]----------saving model-----------------____                            | 7996/10000 [2:30:01<37:55,  1.14s/it]
+0it [2:49:50, ?it/s, saving best model - perplexity=tensor(48.7997, device='cuda:0')]----------saving model-----------------___________                     | 8494/10000 [2:39:41<28:34,  1.14s/it]
+0it [2:59:36, ?it/s, saving best model - perplexity=tensor(47.3184, device='cuda:0')]----------saving model-----------------__________________              | 8993/10000 [2:49:31<19:06,  1.14s/it]
+training: 100%|____________________________________________________________________________________________________________________________________________| 10000/10000 [3:08:51<00:00,  1.13s/it]
+0it [3:08:51, ?it/s, training loss=3.9924, iteration=9900]__________________________________________________________________________________________________| 9994/10000 [3:08:44<00:06,  1.13s/it]
+root@04975f1bf9f2:/# clear; nvidia-smi; python3 run_c_tests.py ^C
+root@04975f1bf9f2:/# nano run_c_tests.py
+root@04975f1bf9f2:/# clear; nvidia-smi; python3 run_c_tests.py
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,3 +1,10 @@
+"""
+@author Kaleel Mahmood
+@date 12/12/26
+
+ECP Transformer architecture as provided in the ECP paper 
+"""
+
 from math import gcd, ceil
 import functools
 
@@ -18,7 +25,7 @@ def exists(val):
 def default(val, d):
     return val if exists(val) else d
 
-
+### Provide layer normalization
 class PreNorm(nn.Module):
     def __init__(self, dim, fn):
         super().__init__()
@@ -29,6 +36,7 @@ class PreNorm(nn.Module):
         x = self.norm(x)
         return self.fn(x, **kwargs)
 
+### Provide basic intermediary feed forward network
 class FeedForward(nn.Module):
     def __init__(self, dim, mult = 4, dropout = 0.):
         super().__init__()
@@ -42,7 +50,12 @@ class FeedForward(nn.Module):
     def forward(self, x):
         return self.net(x)
 
+### ECP Attention implementation as presented in the ECP paper 
+### Child class of nn.Module 
 class ECPAttention(nn.Module):
+
+
+    ### Constructor for ECPAttention object, code is self documenting and generic 
     def __init__(
         self,
         *,
@@ -76,12 +89,17 @@ class ECPAttention(nn.Module):
         self.to_out = nn.Linear(dim, dim) 
         self.to_out_0 = nn.Linear(dim, dim) 
 
+    ### Unique propagation method. Leverages LORA and shared PAR blocks of attention
+    ### In order to build a larger receptive field for the data over many layers
+    ### of iteration. 
     def forward(self, x, mask = None): # e.g., x has shape of (4,1024,512)
         b, n, *_, h, device, causal = *x.shape, self.heads, x.device, self.causal, 
         # b = batch, n = seuence_len, h = number of heads 
 
         mask_value = -torch.finfo(x.dtype).max
 
+        ### ------------------------------------------------------------------------
+        ### Initialize Q,K,V values, scale queries by associated values  
         # queries, keys, values
         qkv = (self.to_q(x), self.to_kv(x))  
         seq_len = x.shape[-2]   
@@ -100,14 +118,24 @@ class ECPAttention(nn.Module):
         q = q * self.scale # scale queries
         qs = rearrange(q, 'c (s m) d ->c s m d', s = self.num_segments) 
         kvs = rearrange(kv,'c (s m) d ->c s m d', s = self.num_segments)
+        ### ------------------------------------------------------------------------
+
+        ### ---------------------------------------------------------------------------------------
+        ### Split the sequence into many segments, and do a segment wise attention for each
         # catenate consecutive statements for kv
         fcat = lambda t : torch.cat([kvs[:,t,:,:],kvs[:,t+1,:,:]], dim=1).unsqueeze(dim=1)
+
+        ###we are using previous values here in order to do our computation, which
+        ###is what gives us the unique context being built up over time 
         kvs_ccs = torch.cat([fcat(t) for t in range(0,self.num_segments-1)],dim=1)
         qs_ccs = qs[:,1:self.num_segments,:,:]
         lkv = self.norm(kvs_ccs)
         lsim = einsum('c s m d, c s n d -> c s m n', qs_ccs, kvs_ccs) # attention in segments
+        
+        ###Do masking in each segment from the computation
         # masking
         m_size = lsim.shape[-2]  
+
 
         if exists(mask): 
             mask = rearrange(mask, 'b n -> b () n') 
@@ -117,11 +145,14 @@ class ECPAttention(nn.Module):
             causal_mask = torch.ones(m_size, m_size, device = device).triu_(1).bool()
             lsim[:,:,:,self.segment_len:].masked_fill_(causal_mask, mask_value)
         
+        ### We need to do attention in the very first block in a special standard way
+        ### So it is handled here 
         # attention and masking in very first segment
         attn0 = einsum('c s m d, c s n d->c s m n',qs[:,0:1,:,:],kvs[:,0:1,:,:])
         attn0.masked_fill_(causal_mask, mask_value)
-  
-        
+
+        ### -----------------------------------------------------------------------------------------------------
+        ### Use all the information to make a new attention block and output level for the next level      
         # final attention
         attn_0= attn0.softmax(dim=-1)   # attention in first segment
         attn_1 = lsim.softmax(dim = -1) # attention in remaining segments
@@ -140,8 +171,12 @@ class ECPAttention(nn.Module):
         out = torch.cat([out_0o, out_1o], dim = 1)
         return out
 
+        ### -----------------------------------------------------------------------------------------------------
 
+### Implementation for the unique attention mechanis of the ECP Attention transformer 
 class ECPAttentionTransformer(nn.Module):
+
+    ### Generic self docuemnting constructor for an attention module 
     def __init__(
         self,
         *,
@@ -165,7 +200,8 @@ class ECPAttentionTransformer(nn.Module):
         self.ff_dropout = ff_dropout
         self.attn_dropout = attn_dropout
         pos_emb = RotaryEmbedding(self.dim_head)
- 
+
+        ### produce layers for the transformer
         self.layers = nn.ModuleList([])
         for i in range(num_layers):
             self.layers.append(nn.ModuleList([
@@ -173,11 +209,13 @@ class ECPAttentionTransformer(nn.Module):
                 PreNorm(dim, FeedForward(dim = dim, mult = ff_mult, dropout = ff_dropout))
             ]))
 
-        self.to_logits = nn.Sequential(
+        ### logits of the layer 
+        self.to_logits = nn.Sequential( 
             nn.LayerNorm(dim),
             nn.Linear(dim, num_unique_tokens)
         )
 
+    ### Feed forward using multi headed attention and then normal feed forward
     def forward(self, x, mask = None):
         x = self.token_emb(x)
         for attn, ff in self.layers:

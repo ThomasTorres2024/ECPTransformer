@@ -1,3 +1,11 @@
+"""
+@author Kaleel Mahmood
+@date 12/12/26
+
+s-Split Attention Transformer Implementation
+"""
+
+
 from math import gcd, ceil
 import functools
 
@@ -18,7 +26,7 @@ def exists(val):
 def default(val, d):
     return val if exists(val) else d
 
-
+### Layer Normalization used after many computations often 
 class PreNorm(nn.Module):
     def __init__(self, dim, fn):
         super().__init__()
@@ -29,6 +37,7 @@ class PreNorm(nn.Module):
         x = self.norm(x)
         return self.fn(x, **kwargs)
 
+### Standard feed forward used in FFN after layers often 
 class FeedForward(nn.Module):
     def __init__(self, dim, mult = 4, dropout = 0.):
         super().__init__()
@@ -42,7 +51,14 @@ class FeedForward(nn.Module):
     def forward(self, x):
         return self.net(x)
 
+### Implementation of s-Split Attention transformer
+### Transformer works by splitting a sequence into s many blocks for an 
+### n character sequence, we split it into s many segments where s << n
+### Child class of nn.Module 
 class sSplitAttention(nn.Module):
+
+    ### Generic constructor for the split attention
+    ### Code is essentially self documenting, just assigns values 
     def __init__(
         self,
         *,
@@ -68,7 +84,7 @@ class sSplitAttention(nn.Module):
         self.layer_num = layer_num # for PerceiverAR, first layer is different
         self.dim_head = dim//heads  # e.g., 512/8 = 64
         self.scale = self.dim_head ** -0.5  # 1/8
-
+awww....
         self.heads = heads
         self.causal = causal
 
@@ -81,19 +97,21 @@ class sSplitAttention(nn.Module):
         self.to_kv = nn.Linear(dim, dim, bias = False)    # (512, 512)
         self.to_out = nn.Linear(dim, dim) # (512, 512)
 
-       
-
-
+    ### Feed forward method specialized for split attention model
     def forward(self, x, mask = None): # e.g., x has shape of (4,1024,512)
         b, n, *_, h, device, causal = *x.shape, self.heads, x.device, self.causal, 
         # b = 4, n = 1024, *, h = 8, device, causal 
         # x = (4, 1024, 512)
+
+        ### we need to handle first layer separately for the history part and the latent part 
         if self.layer_num ==0:
             x_cxt = x[:,0:self.context_len,:]
             x_lat = x[:,self.context_len:,:]
-           
-
+        
         mask_value = -torch.finfo(x.dtype).max
+
+        ### ----------------------------------------------------------------------------------------------------
+        ### Here we establish the Q,K,V values, split them into their respective heads
 
         # get queries, keys, values
         qkv = (self.to_q(x), self.to_kv(x))  # x = (4, 1024, 512)
@@ -105,6 +123,8 @@ class sSplitAttention(nn.Module):
         q, kv = map(lambda t: rearrange(t, 'b n (h d) -> (b h) n d', h = h), qkv)  # b = 4, n = 1024, h = 8, d = 64; 
         # q, kv = [32, 1024, 64]    # (4, 1024, (8x64=512)) --> ((4x8), 1024, 64), h=8
         # rotary embedding
+
+        ###apply embedding rotary embedding only on the first layer 
         if exists(self.pos_emb):
             if self.layer_num == 0:
                 rotary_emb = self.pos_emb(seq_range, cache_key = padded_len) # (1024, 64)
@@ -115,17 +135,24 @@ class sSplitAttention(nn.Module):
         q_ctx = q[:,0:self.context_len,:]
         q = q_lat
         kv_ctx = kv[:,0:self.context_len,:]
+
         # scale queries
         q = q * self.scale # (32,1024,64) - each head
         q_ctx = q_ctx * self.scale
         q_ctx_segments = rearrange(q_ctx,'b (s c) d->b s c d',s=self.num_segments)
+awww....
+        ### do norm on the left 
         lkv = self.norm(kv)
         lkv_ctx = self.norm(kv_ctx)
+
+        ### do attention on each individual s block 
         lkv_ctx_segments = rearrange(lkv_ctx,'b (s c) d->b s c d',s=self.num_segments)
         lsim = einsum('b i d, b j d -> b i j', q, lkv)  
         #lsim_ctx = einsum('b i d, b j d -> b i j', q_ctx, lkv_ctx)  
         lsim_ctx_segments = einsum('b s i d, b s j d -> b s i j', q_ctx_segments, lkv_ctx_segments) 
         # [32, 256, 1024]; b = 32, (attention of latent_lenxsequence_len e.g., 256x1024)
+
+        ### ----------------------------------------------------------------------------------------------------
 
         # masking
         m_size = lsim.shape[-2]  # 256
@@ -138,11 +165,15 @@ class sSplitAttention(nn.Module):
             causal_mask = torch.ones(m_size, m_size, device = device).triu_(1).bool()
             lsim[:,:,self.context_len:].masked_fill_(causal_mask, mask_value)
         
+        ###Apply softax and get attention for each block after computation is finished
+        
         # softmax for attention
         attn = lsim.softmax(dim = -1)
         attn_ctx = lsim_ctx_segments.softmax(dim=-1)
         attn = self.attn_dropout(attn)
         attn_ctx = self.attn_dropout(attn_ctx)
+
+        ### Package output for next layer 
 
         # produce output by multiplying with attention, then project out
         out = einsum('b i j, b j d -> b i d', attn, lkv)
@@ -153,8 +184,10 @@ class sSplitAttention(nn.Module):
         out = torch.cat([out_ctx,out],dim=-2)
         return self.to_out(out)
 
-
+### Implementation of the attention transformer for s-Split Attention
 class sSplitAttentionTransformer(nn.Module):
+
+    ### Constructor, fairly self documenting code 
     def __init__(
         self,
         *,
@@ -177,7 +210,8 @@ class sSplitAttentionTransformer(nn.Module):
         self.token_emb = nn.Embedding(num_unique_tokens, dim)
         self.dim_head = dim//heads
         pos_emb = RotaryEmbedding(self.dim_head)
- 
+
+        ### Make transformer layers 
         self.layers = nn.ModuleList([])
         for i in range(num_layers):
             self.layers.append(nn.ModuleList([
@@ -185,11 +219,14 @@ class sSplitAttentionTransformer(nn.Module):
                 PreNorm(dim, FeedForward(dim = dim, mult = ff_mult, dropout = ff_dropout))
             ]))
 
+        ### Make logits 
         self.to_logits = nn.Sequential(
             nn.LayerNorm(dim),
             nn.Linear(dim, num_unique_tokens)
         )
 
+    ### Multihead attention followed by generic FFN attention, 
+    ### Reutrns as logits when done
     def forward(self, x, mask = None):
         x = self.token_emb(x)
         for attn, ff in self.layers:

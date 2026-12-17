@@ -1,3 +1,11 @@
+"""
+@author Kaleel Mahmood
+@date 12/12/26
+
+Utility functions, mostly data loaders and functions to handle
+character leveling stuff 
+"""
+
 import numpy as np
 import torch
 from MyNLPDataSet import MyNLPDataSet
@@ -21,6 +29,7 @@ def cycle(loader):
         for data in loader:
             yield data
 
+### Gets data loader for the corresponding dataset provided by user 
 def get_loaders_enwiki8_basedon_transformerXL(seq_len, batch_size):
     parser = argparse.ArgumentParser(description='PyTorch Transformer Language Model')
     parser.add_argument('--data', type=str, default='./enwik8',
@@ -43,20 +52,26 @@ def get_loaders_enwiki8_basedon_transformerXL(seq_len, batch_size):
     ntokens = len(corpus.vocab)
     print('length of dictionary =',ntokens)
 
+    ### gets corresponding train val test set
     train_dataset = MyNLPDataSet(corpus.train, seq_len)
     val_dataset   = MyNLPDataSet(corpus.valid, seq_len)
     test_dataset   = MyNLPDataSet(corpus.test, seq_len)
+
+    ### gets some batches for each using provided data loaders to generate training samples for each 
     train_loader  = cycle(DataLoader(train_dataset, batch_size = batch_size))
     val_loader    = cycle(DataLoader(val_dataset, batch_size = batch_size))
     test_loader    = cycle(DataLoader(test_dataset, batch_size = batch_size))
     return train_loader, val_loader, test_loader, val_dataset
 
+### Specific data loader for the enwiki8 dataset 
+### accounts for the unique structure of it, pretty self documenting code here 
 def get_loaders_enwiki8(seq_len, batch_size):
     # ---------prepare enwik8 data-----------
     with gzip.open('./data/enwik8.gz') as file:
         data = np.fromstring(file.read(int(95e6)), dtype = np.uint8)
         data_train, data_val = map(torch.from_numpy, np.split(data, [int(90e6)]))
 
+    ###get particular train, val, train datasets, and get their respective loaders
     train_dataset = MyNLPDataSet(data_train, seq_len)
     val_dataset   = MyNLPDataSet(data_val, seq_len)
     train_loader  = cycle(DataLoader(train_dataset, batch_size = batch_size))
@@ -64,6 +79,8 @@ def get_loaders_enwiki8(seq_len, batch_size):
     test_loader    = cycle(DataLoader(val_dataset, batch_size = batch_size))
     return train_loader, val_loader, test_loader, val_dataset
 
+### Specific data loader for the text8 dataset 
+### accounts for the unique structure of it, pretty self documenting code here 
 def get_loaders_text8(seq_len, batch_size):
     # ---------prepare enwik8 data-----------
     #file_train = open('./data/text8/train.txt', 'r')
@@ -76,6 +93,7 @@ def get_loaders_text8(seq_len, batch_size):
     file_test = open('./data/text8files/text8.test.txt', 'r')
     data_test = torch.from_numpy(np.fromstring(file_test.read(),dtype=np.uint8))
 
+    ###get particular train, val, train datasets, and get their respective loaders
     train_dataset = MyNLPDataSet(data_train, seq_len)
     val_dataset   = MyNLPDataSet(data_val, seq_len)
     test_dataset   = MyNLPDataSet(data_test, seq_len)
@@ -84,14 +102,20 @@ def get_loaders_text8(seq_len, batch_size):
     test_loader    = cycle(DataLoader(test_dataset, batch_size = batch_size))
     return train_loader, val_loader, test_loader, val_dataset
 
+### Specific data loader for the text8 dataset 
+### accounts for the unique structure of it, pretty self documenting code here 
+### This is actually used in the paper as well 
 def get_loaders_wikitext_103(tokenizer, seq_len, batch_size):
     file_path_train = "data/wikitext-103/wiki.train.tokens"
     file_path_valid = "data/wikitext-103/wiki.valid.tokens"
     file_path_test = "data/wikitext-103/wiki.test.tokens"
+
+    ###get particular train, val, train datasets, and get their respective loaders
     train_dataset = WikitextDataset(tokenizer, file_path_train,"TRAIN",seq_len=seq_len)
     val_dataset = WikitextDataset(tokenizer, file_path_valid,"VALID",seq_len=seq_len)
     test_dataset = WikitextDataset(tokenizer, file_path_test,"TEST",seq_len=seq_len)
     train_loader = cycle(DataLoader(train_dataset, batch_size=batch_size, shuffle=True))
     val_loader = cycle(DataLoader(val_dataset, batch_size=batch_size, shuffle=False))
     test_loader = cycle(DataLoader(test_dataset, batch_size=batch_size, shuffle=False))
+
     return train_loader, val_loader, test_loader, val_dataset, test_dataset

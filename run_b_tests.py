@@ -43,7 +43,7 @@ for model in models:
         #2048 seq length is default no need to specify it 
         #10,000 iterations are chosen for training strictly due to time limits when i was running this code 
         #i.e. i didn't have enough time to run the required 200,000 computations
-        command_python : str = f"python3 ECPTransformer_main.py --dim=768 --layer=6 --heads=6 --net={model} --latent_length={l} --num_iterations=10000 --config_b_test=true"
+        command_python : str = f"python3 ECPTransformer_main.py --dim=768 -- --layer=6 --heads=6 --net={model} --latent_length={l} --num_iterations=1e4 --config_b_test=true"
 
         #handle unique param case of ssplit attention
         if model == "sSplitAttention":
